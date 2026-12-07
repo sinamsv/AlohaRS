@@ -156,12 +156,12 @@ impl Matrix {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ns_array;
+    use crate::al_array;
     use crate::assert_close;
 
     #[test]
     fn transpose_swaps_rows_and_cols() {
-        let a = ns_array![[1, 2, 3], [4, 5, 6]];
+        let a = al_array![[1, 2, 3], [4, 5, 6]];
         let t = a.transpose();
         assert_eq!((t.rows, t.cols), (3, 2));
         assert_eq!(t.data, vec![1.0, 4.0, 2.0, 5.0, 3.0, 6.0]);
@@ -169,7 +169,7 @@ mod tests {
 
     #[test]
     fn transpose_twice_returns_original() {
-        let a = ns_array![[1, 2, 3], [4, 5, 6]];
+        let a = al_array![[1, 2, 3], [4, 5, 6]];
         let tt = a.transpose().transpose();
         assert_eq!(tt.data, a.data);
         assert_eq!((tt.rows, tt.cols), (a.rows, a.cols));
@@ -177,16 +177,16 @@ mod tests {
 
     #[test]
     fn hadamard_multiplies_elementwise() {
-        let a = ns_array![[1, 2], [3, 4]];
-        let b = ns_array![[5, 6], [7, 8]];
+        let a = al_array![[1, 2], [3, 4]];
+        let b = al_array![[5, 6], [7, 8]];
         let h = a.hadamard(&b).unwrap();
         assert_eq!(h.data, vec![5.0, 12.0, 21.0, 32.0]);
     }
 
     #[test]
     fn hadamard_returns_shape_mismatch_error() {
-        let a = ns_array![[1, 2], [3, 4]];
-        let b = ns_array![[1, 2, 3]];
+        let a = al_array![[1, 2], [3, 4]];
+        let b = al_array![[1, 2, 3]];
         match a.hadamard(&b) {
             Err(MatrixError::ShapeMismatch { .. }) => {}
             other => panic!("expected ShapeMismatch, got {:?}", other),
@@ -195,7 +195,7 @@ mod tests {
 
     #[test]
     fn norm_computes_frobenius_norm() {
-        let v = ns_array![[3, 4]];
+        let v = al_array![[3, 4]];
         assert_close!(v.norm(), 5.0);
     }
 
@@ -207,7 +207,7 @@ mod tests {
 
     #[test]
     fn det_of_2x2_matches_known_value() {
-        let m = ns_array![[3, 1], [2, 4]];
+        let m = al_array![[3, 1], [2, 4]];
         assert_close!(m.det().unwrap(), 10.0);
     }
 
@@ -219,13 +219,13 @@ mod tests {
 
     #[test]
     fn det_of_singular_matrix_is_zero() {
-        let m = ns_array![[1, 2], [2, 4]];
+        let m = al_array![[1, 2], [2, 4]];
         assert_close!(m.det().unwrap(), 0.0);
     }
 
     #[test]
     fn det_returns_non_square_error() {
-        let m = ns_array![[1, 2, 3], [4, 5, 6]];
+        let m = al_array![[1, 2, 3], [4, 5, 6]];
         match m.det() {
             Err(MatrixError::NonSquare { rows, cols }) => {
                 assert_eq!((rows, cols), (2, 3));
@@ -236,7 +236,7 @@ mod tests {
 
     #[test]
     fn inverse_of_2x2_matches_known_value() {
-        let m = ns_array![[3, 1], [2, 4]];
+        let m = al_array![[3, 1], [2, 4]];
         let inv = m.inverse().unwrap();
         assert_close!(inv[(0, 0)], 0.4);
         assert_close!(inv[(0, 1)], -0.1);
@@ -253,7 +253,7 @@ mod tests {
 
     #[test]
     fn inverse_of_singular_matrix_is_non_invertible_error() {
-        let m = ns_array![[1, 2], [2, 4]];
+        let m = al_array![[1, 2], [2, 4]];
         match m.inverse() {
             Err(MatrixError::NonInvertible) => {}
             other => panic!("expected NonInvertible, got {:?}", other),
@@ -262,7 +262,7 @@ mod tests {
 
     #[test]
     fn inverse_returns_non_square_error() {
-        let m = ns_array![[1, 2, 3], [4, 5, 6]];
+        let m = al_array![[1, 2, 3], [4, 5, 6]];
         match m.inverse() {
             Err(MatrixError::NonSquare { .. }) => {}
             other => panic!("expected NonSquare, got {:?}", other),
@@ -271,7 +271,7 @@ mod tests {
 
     #[test]
     fn matrix_times_its_inverse_is_identity() {
-        let m = ns_array![[3, 1], [2, 4]];
+        let m = al_array![[3, 1], [2, 4]];
         let inv = m.inverse().unwrap();
         let product = &m * &inv;
 

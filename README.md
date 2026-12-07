@@ -1,13 +1,13 @@
-# NumRS 🦀
+# alohars 🦀
 
-A lightweight, high-performance linear algebra and tensor library built from scratch in Rust. NumRS provides an intuitive API, automatic parallelism for large matrices, and a clean modular design.
+A lightweight, high-performance linear algebra and tensor library built from scratch in Rust. alohars provides an intuitive API, automatic parallelism for large matrices, and a clean modular design.
 
 ---
 
 ## Key Features
 
 - **2D Matrix & N-D Tensor**: Specialized `Matrix` for linear algebra and generic `Tensor<T>` for multi-dimensional data.
-- **Intuitive Syntax**: Create matrices with the `ns_array!` macro — just like Python/NumPy.
+- **Intuitive Syntax**: Create matrices with the `al_array!` macro — just like Python/NumPy.
 - **Automatic Parallelism**: Silently scales across CPU cores using Rayon for large-scale computations.
 - **Robust Math**: Transpose, Determinant, Inverse (Gauss-Jordan), Norm, and Hadamard product.
 - **Beautiful Output**: Colored terminal display with automatic column alignment.
@@ -18,10 +18,10 @@ A lightweight, high-performance linear algebra and tensor library built from scr
 ## Quick Start
 
 ```rust
-use numrs::{ns_array, Matrix};
+use alohars::{al_array, Matrix};
 
 fn main() {
-    let a = ns_array![[1, 2], [3, 4]];
+    let a = al_array![[1, 2], [3, 4]];
     let b = Matrix::eye(2);
 
     let result = &a * &b;

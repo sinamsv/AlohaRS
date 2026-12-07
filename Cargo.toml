@@ -1,15 +1,15 @@
 [package]
-name         = "numrs"
+name         = "alohars"
 version      = "0.8.1"
 edition      = "2021"
 rust-version = "1.78"
 
 [lib]
-name = "numrs"
+name = "alohars"
 path = "src/lib.rs"
 
 [[bin]]
-name = "numrs"
+name = "alohars"
 path = "src/main.rs"
 
 [[test]]

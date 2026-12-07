@@ -1,6 +1,6 @@
 use std::fmt;
 
-/// All errors that NumRS `Matrix` operations can produce.
+/// All errors that alohars `Matrix` operations can produce.
 #[derive(Debug, Clone, PartialEq)]
 pub enum MatrixError {
     /// Element-wise ops (add, sub, hadamard) require identical shapes.
@@ -83,7 +83,7 @@ impl fmt::Display for MatrixError {
 // Integrates with Rust's standard error ecosystem
 impl std::error::Error for MatrixError {}
 
-/// All errors that NumRS `Tensor<T>` operations can produce.
+/// All errors that alohars `Tensor<T>` operations can produce.
 ///
 /// Kept deliberately separate from `MatrixError`: `Tensor` is N-dimensional
 /// and generic over `T`, so its failure modes (rank mismatch, N-D shape

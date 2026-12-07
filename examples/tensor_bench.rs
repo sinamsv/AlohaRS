@@ -11,7 +11,7 @@
 use std::hint::black_box;
 use std::time::Instant;
 
-use numrs::Tensor;
+use alohars::Tensor;
 
 /// Element counts to test (the first one is below the parallel threshold).
 const SIZES: [usize; 4] = [1_000, 100_000, 1_000_000, 5_000_000];
@@ -121,7 +121,7 @@ fn bench_scalar(n: usize) {
 }
 
 fn main() {
-    println!("--- NumRS Tensor Benchmark (f64, 1-D tensors) ---");
+    println!("--- alohars Tensor Benchmark (f64, 1-D tensors) ---");
     println!("rayon threads: {}\n", rayon::current_num_threads());
     println!(
         "{:<10} {:>10} {:>12} {:>14} {:>9}",

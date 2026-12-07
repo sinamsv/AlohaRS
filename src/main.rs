@@ -1,9 +1,9 @@
 
-use numrs::Matrix;
+use alohars::Matrix;
 use std::time::Instant;
 
 fn main() {
-    println!("--- NumRS 0.8.0 🦀 — Matrix Benchmark ---\n");
+    println!("--- alohars 0.8.0 🦀 — Matrix Benchmark ---\n");
 
     let sizes = [64, 128, 256, 512, 1024];
 

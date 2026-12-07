@@ -1,4 +1,4 @@
-use numrs::{Matrix, MatrixError, ns_array};
+use alohars::{Matrix, MatrixError, al_array};
 
 fn close(a: f64, b: f64, eps: f64) -> bool {
     (a - b).abs() < eps
@@ -6,7 +6,7 @@ fn close(a: f64, b: f64, eps: f64) -> bool {
 
 #[test]
 fn double_inverse_returns_original_matrix() {
-    let a = ns_array![[3, 1], [2, 4]];
+    let a = al_array![[3, 1], [2, 4]];
     let inv = a.inverse().unwrap();
     let double_inv = inv.inverse().unwrap();
 
@@ -23,8 +23,8 @@ fn double_inverse_returns_original_matrix() {
 
 #[test]
 fn determinant_of_product_equals_product_of_determinants() {
-    let a = ns_array![[2, 0], [1, 3]];
-    let b = ns_array![[1, 4], [0, 2]];
+    let a = al_array![[2, 0], [1, 3]];
+    let b = al_array![[1, 4], [0, 2]];
 
     let det_a = a.det().unwrap();
     let det_b = b.det().unwrap();
@@ -39,8 +39,8 @@ fn determinant_of_product_equals_product_of_determinants() {
 
 #[test]
 fn transpose_of_product_equals_reversed_product_of_transposes() {
-    let a = ns_array![[1, 2], [3, 4], [5, 6]];
-    let b = ns_array![[1, 0, 1], [0, 1, 0]];
+    let a = al_array![[1, 2], [3, 4], [5, 6]];
+    let b = al_array![[1, 0, 1], [0, 1, 0]];
 
     let lhs = (&a * &b).transpose();
     let rhs = &b.transpose() * &a.transpose();
@@ -85,13 +85,13 @@ fn chained_error_propagation_through_question_mark() {
         Ok(det)
     }
 
-    let a = ns_array![[1, 2], [3, 4]];
-    let b = ns_array![[1, 2], [3, 4]];
+    let a = al_array![[1, 2], [3, 4]];
+    let b = al_array![[1, 2], [3, 4]];
     let result = compute(&a, &b);
     assert!(result.is_ok());
 
-    let rect = ns_array![[1, 2, 3]];
-    let rect2 = ns_array![[4, 5, 6]];
+    let rect = al_array![[1, 2, 3]];
+    let rect2 = al_array![[4, 5, 6]];
     match compute(&rect, &rect2) {
         Err(MatrixError::NonSquare { .. }) => {}
         other => panic!("expected NonSquare to propagate, got {:?}", other),
@@ -99,8 +99,8 @@ fn chained_error_propagation_through_question_mark() {
 }
 
 #[test]
-fn ns_array_macro_produces_matching_matrix_new() {
-    let via_macro = ns_array![[1, 2, 3], [4, 5, 6]];
+fn al_array_macro_produces_matching_matrix_new() {
+    let via_macro = al_array![[1, 2, 3], [4, 5, 6]];
     let via_new = Matrix::new(2, 3, vec![1.0, 2.0, 3.0, 4.0, 5.0, 6.0]);
 
     assert_eq!(via_macro.data, via_new.data);
@@ -124,15 +124,15 @@ fn matrix_randn_then_used_in_matmul_does_not_panic() {
 
 #[test]
 fn tensor_rand_seeded_is_reproducible_across_calls() {
-    let a: numrs::Tensor<f64> = numrs::Tensor::rand_seeded(&[3, 3], 55);
-    let b: numrs::Tensor<f64> = numrs::Tensor::rand_seeded(&[3, 3], 55);
+    let a: alohars::Tensor<f64> = alohars::Tensor::rand_seeded(&[3, 3], 55);
+    let b: alohars::Tensor<f64> = alohars::Tensor::rand_seeded(&[3, 3], 55);
     assert_eq!(a.as_slice(), b.as_slice());
 }
 
 #[test]
 fn tensor_randn_seeded_is_reproducible_across_calls() {
-    let a: numrs::Tensor<f64> = <numrs::Tensor<f64>>::randn_seeded(&[2, 2, 2], 8);
-    let b: numrs::Tensor<f64> = <numrs::Tensor<f64>>::randn_seeded(&[2, 2, 2], 8);
+    let a: alohars::Tensor<f64> = <alohars::Tensor<f64>>::randn_seeded(&[2, 2, 2], 8);
+    let b: alohars::Tensor<f64> = <alohars::Tensor<f64>>::randn_seeded(&[2, 2, 2], 8);
     assert_eq!(a.as_slice(), b.as_slice());
 }
 
@@ -140,7 +140,7 @@ fn tensor_randn_seeded_is_reproducible_across_calls() {
 
 #[test]
 fn tensor_try_from_vec_propagates_through_question_mark() {
-    use numrs::{Tensor, TensorError};
+    use alohars::{Tensor, TensorError};
 
     fn build(shape: &[usize], data: Vec<f64>) -> Result<f64, TensorError> {
         let t = Tensor::try_from_vec(shape, data)?;
@@ -156,7 +156,7 @@ fn tensor_try_from_vec_propagates_through_question_mark() {
 
 #[test]
 fn tensor_try_add_chains_with_try_get() {
-    use numrs::{Tensor, TensorError};
+    use alohars::{Tensor, TensorError};
 
     fn compute(a: &Tensor<f64>, b: &Tensor<f64>) -> Result<f64, TensorError> {
         let sum = a.try_add(b)?;

@@ -39,7 +39,7 @@ impl Add for &Matrix {
     fn add(self, rhs: &Matrix) -> Matrix {
         match check_same_shape(self, rhs) {
             Ok(_)  => self.try_add(rhs).unwrap(),
-            Err(e) => panic!("[NumRS] Add failed: {}", e),
+            Err(e) => panic!("[alohars] Add failed: {}", e),
         }
     }
 }
@@ -62,13 +62,13 @@ impl Add<Matrix> for &Matrix {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ns_array;
+    use crate::al_array;
     use crate::assert_close;
 
     #[test]
     fn add_produces_correct_values() {
-        let a = ns_array![[1, 2], [3, 4]];
-        let b = ns_array![[5, 6], [7, 8]];
+        let a = al_array![[1, 2], [3, 4]];
+        let b = al_array![[5, 6], [7, 8]];
         let c = &a + &b;
         assert_eq!(c.data, vec![6.0, 8.0, 10.0, 12.0]);
         assert_eq!((c.rows, c.cols), (2, 2));
@@ -76,8 +76,8 @@ mod tests {
 
     #[test]
     fn add_works_for_all_four_ownership_combinations() {
-        let a = ns_array![[1, 2]];
-        let b = ns_array![[3, 4]];
+        let a = al_array![[1, 2]];
+        let b = al_array![[3, 4]];
 
         let r1 = &a + &b;
         let r2 = a.clone() + b.clone();
@@ -92,15 +92,15 @@ mod tests {
     #[test]
     #[should_panic(expected = "shape mismatch")]
     fn add_panics_on_shape_mismatch() {
-        let a = ns_array![[1, 2], [3, 4]];
-        let b = ns_array![[1, 2, 3]];
+        let a = al_array![[1, 2], [3, 4]];
+        let b = al_array![[1, 2, 3]];
         let _ = &a + &b;
     }
 
     #[test]
     fn try_add_returns_ok_on_matching_shapes() {
-        let a = ns_array![[1, 2], [3, 4]];
-        let b = ns_array![[1, 1], [1, 1]];
+        let a = al_array![[1, 2], [3, 4]];
+        let b = al_array![[1, 1], [1, 1]];
         let result = a.try_add(&b);
         assert!(result.is_ok());
         assert_eq!(result.unwrap().data, vec![2.0, 3.0, 4.0, 5.0]);
@@ -108,8 +108,8 @@ mod tests {
 
     #[test]
     fn try_add_returns_shape_mismatch_error() {
-        let a = ns_array![[1, 2], [3, 4]];
-        let b = ns_array![[1, 2, 3]];
+        let a = al_array![[1, 2], [3, 4]];
+        let b = al_array![[1, 2, 3]];
 
         match a.try_add(&b) {
             Err(MatrixError::ShapeMismatch { expected, found }) => {
