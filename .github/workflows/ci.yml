@@ -1,8 +1,9 @@
 name: CI
 
-# Pinned rayon = "1.10.0" in Cargo.toml supports rustc 1.75+, so this
-# matrix checks that the *same* lockfile builds and passes tests on
-# both the oldest version we support and current stable.
+# Baseline (MSRV) is rustc 1.78.0: the lowest toolchain that can read the
+# version-4 Cargo.lock. This matrix checks that the *same* lockfile builds
+# and passes tests on both the oldest version we support and current stable.
+# Keep `rust-version` in Cargo.toml in sync with the oldest entry below.
 on:
   push:
     branches: [main]
@@ -17,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        rust: ["stable"]
+        rust: ["1.78.0", "stable"]
 
     steps:
       - name: Checkout

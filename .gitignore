@@ -1,1 +1,35 @@
+# Rust build output
 /target
+
+# Cargo.lock is intentionally tracked: CI builds with --locked
+
+# Backup / profiling artifacts
+**/*.rs.bk
+*.pdb
+*.profraw
+*.profdata
+perf.data*
+flamegraph.svg
+
+# Environment & secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Editors & IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs & temp files
+*.log
+*.tmp
+*.bak

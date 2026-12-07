@@ -6,7 +6,9 @@ use rand::{Rng, SeedableRng};
 use rand::rngs::StdRng;
 use rand::distributions::Standard;
 use rand_distr::{Distribution, StandardNormal};
+use rayon::prelude::*;
 use crate::error::TensorError;
+use crate::parallel::should_parallelize;
 
 /// A generic, N-dimensional, row-major (C-order) flat-storage tensor.
 ///
@@ -246,23 +248,53 @@ impl<T> IndexMut<&[usize]> for Tensor<T> {
 //
 // Safe variants, returning `Result` — the `Add`/`Sub` operator impls below
 // delegate to these and unwrap, mirroring `Matrix::try_add` / `try_sub`.
-impl<T: Copy + Add<Output = T>> Tensor<T> {
+//
+// Parallelism: when the tensor has at least `PAR_THRESHOLD` elements the
+// work is split across rayon's thread pool, exactly like `Matrix`. Rayon
+// moves elements between threads, so these impls additionally require
+// `T: Send + Sync`; the bound is scoped to each impl block on purpose so
+// the rest of `Tensor<T>` stays usable with non-thread-safe element types.
+impl<T: Copy + Send + Sync + Add<Output = T>> Tensor<T> {
+    /// Element-wise sum; shapes must match exactly.
+    /// Runs in parallel for large tensors (see `crate::parallel`).
     pub fn try_add(&self, rhs: &Tensor<T>) -> Result<Tensor<T>, TensorError> {
         check_same_shape(&self.shape, &rhs.shape)?;
-        let data = self.data.iter().zip(rhs.data.iter()).map(|(&a, &b)| a + b).collect();
+        let data = if should_parallelize(self.data.len()) {
+            self.data.par_iter()
+                .zip(rhs.data.par_iter())
+                .map(|(&a, &b)| a + b)
+                .collect()
+        } else {
+            self.data.iter()
+                .zip(rhs.data.iter())
+                .map(|(&a, &b)| a + b)
+                .collect()
+        };
         Ok(Tensor::from_vec_unchecked(&self.shape, data))
     }
 }
 
-impl<T: Copy + Sub<Output = T>> Tensor<T> {
+impl<T: Copy + Send + Sync + Sub<Output = T>> Tensor<T> {
+    /// Element-wise difference; shapes must match exactly.
+    /// Runs in parallel for large tensors (see `crate::parallel`).
     pub fn try_sub(&self, rhs: &Tensor<T>) -> Result<Tensor<T>, TensorError> {
         check_same_shape(&self.shape, &rhs.shape)?;
-        let data = self.data.iter().zip(rhs.data.iter()).map(|(&a, &b)| a - b).collect();
+        let data = if should_parallelize(self.data.len()) {
+            self.data.par_iter()
+                .zip(rhs.data.par_iter())
+                .map(|(&a, &b)| a - b)
+                .collect()
+        } else {
+            self.data.iter()
+                .zip(rhs.data.iter())
+                .map(|(&a, &b)| a - b)
+                .collect()
+        };
         Ok(Tensor::from_vec_unchecked(&self.shape, data))
     }
 }
 
-impl<T: Copy + Add<Output = T>> Add for &Tensor<T> {
+impl<T: Copy + Send + Sync + Add<Output = T>> Add for &Tensor<T> {
     type Output = Tensor<T>;
     fn add(self, rhs: &Tensor<T>) -> Tensor<T> {
         match self.try_add(rhs) {
@@ -271,11 +303,11 @@ impl<T: Copy + Add<Output = T>> Add for &Tensor<T> {
         }
     }
 }
-impl<T: Copy + Add<Output = T>> Add for Tensor<T> { type Output = Tensor<T>; fn add(self, rhs: Tensor<T>) -> Tensor<T> { &self + &rhs } }
-impl<T: Copy + Add<Output = T>> Add<&Tensor<T>> for Tensor<T> { type Output = Tensor<T>; fn add(self, rhs: &Tensor<T>) -> Tensor<T> { &self + rhs } }
-impl<T: Copy + Add<Output = T>> Add<Tensor<T>> for &Tensor<T> { type Output = Tensor<T>; fn add(self, rhs: Tensor<T>) -> Tensor<T> { self + &rhs } }
+impl<T: Copy + Send + Sync + Add<Output = T>> Add for Tensor<T> { type Output = Tensor<T>; fn add(self, rhs: Tensor<T>) -> Tensor<T> { &self + &rhs } }
+impl<T: Copy + Send + Sync + Add<Output = T>> Add<&Tensor<T>> for Tensor<T> { type Output = Tensor<T>; fn add(self, rhs: &Tensor<T>) -> Tensor<T> { &self + rhs } }
+impl<T: Copy + Send + Sync + Add<Output = T>> Add<Tensor<T>> for &Tensor<T> { type Output = Tensor<T>; fn add(self, rhs: Tensor<T>) -> Tensor<T> { self + &rhs } }
 
-impl<T: Copy + Sub<Output = T>> Sub for &Tensor<T> {
+impl<T: Copy + Send + Sync + Sub<Output = T>> Sub for &Tensor<T> {
     type Output = Tensor<T>;
     fn sub(self, rhs: &Tensor<T>) -> Tensor<T> {
         match self.try_sub(rhs) {
@@ -284,29 +316,45 @@ impl<T: Copy + Sub<Output = T>> Sub for &Tensor<T> {
         }
     }
 }
-impl<T: Copy + Sub<Output = T>> Sub for Tensor<T> { type Output = Tensor<T>; fn sub(self, rhs: Tensor<T>) -> Tensor<T> { &self - &rhs } }
-impl<T: Copy + Sub<Output = T>> Sub<&Tensor<T>> for Tensor<T> { type Output = Tensor<T>; fn sub(self, rhs: &Tensor<T>) -> Tensor<T> { &self - rhs } }
-impl<T: Copy + Sub<Output = T>> Sub<Tensor<T>> for &Tensor<T> { type Output = Tensor<T>; fn sub(self, rhs: Tensor<T>) -> Tensor<T> { self - &rhs } }
+impl<T: Copy + Send + Sync + Sub<Output = T>> Sub for Tensor<T> { type Output = Tensor<T>; fn sub(self, rhs: Tensor<T>) -> Tensor<T> { &self - &rhs } }
+impl<T: Copy + Send + Sync + Sub<Output = T>> Sub<&Tensor<T>> for Tensor<T> { type Output = Tensor<T>; fn sub(self, rhs: &Tensor<T>) -> Tensor<T> { &self - rhs } }
+impl<T: Copy + Send + Sync + Sub<Output = T>> Sub<Tensor<T>> for &Tensor<T> { type Output = Tensor<T>; fn sub(self, rhs: Tensor<T>) -> Tensor<T> { self - &rhs } }
 
 // ── Scalar multiplication: &tensor * scalar ─────────────────────────────
 //
 // Scalar multiplication can never fail on shape grounds (every element is
 // just multiplied independently), so there's no `try_mul_scalar` — nothing
 // here can panic on a value this library controls.
-impl<T: Copy + Mul<Output = T>> Mul<T> for &Tensor<T> {
+// Parallel for large tensors, like `Matrix`'s scalar multiplication.
+impl<T: Copy + Send + Sync + Mul<Output = T>> Mul<T> for &Tensor<T> {
     type Output = Tensor<T>;
     fn mul(self, scalar: T) -> Tensor<T> {
-        let data = self.data.iter().map(|&x| x * scalar).collect();
+        let data = if should_parallelize(self.data.len()) {
+            self.data.par_iter().map(|&x| x * scalar).collect()
+        } else {
+            self.data.iter().map(|&x| x * scalar).collect()
+        };
         Tensor::from_vec_unchecked(&self.shape, data)
     }
 }
-impl<T: Copy + Mul<Output = T>> Mul<T> for Tensor<T> { type Output = Tensor<T>; fn mul(self, scalar: T) -> Tensor<T> { &self * scalar } }
+impl<T: Copy + Send + Sync + Mul<Output = T>> Mul<T> for Tensor<T> { type Output = Tensor<T>; fn mul(self, scalar: T) -> Tensor<T> { &self * scalar } }
 
-impl<T: Copy + Mul<Output = T>> Tensor<T> {
+impl<T: Copy + Send + Sync + Mul<Output = T>> Tensor<T> {
     /// Element-wise (Hadamard) product — fallible; shapes must match exactly.
+    /// Runs in parallel for large tensors (see `crate::parallel`).
     pub fn try_hadamard(&self, rhs: &Tensor<T>) -> Result<Tensor<T>, TensorError> {
         check_same_shape(&self.shape, &rhs.shape)?;
-        let data = self.data.iter().zip(rhs.data.iter()).map(|(&a, &b)| a * b).collect();
+        let data = if should_parallelize(self.data.len()) {
+            self.data.par_iter()
+                .zip(rhs.data.par_iter())
+                .map(|(&a, &b)| a * b)
+                .collect()
+        } else {
+            self.data.iter()
+                .zip(rhs.data.iter())
+                .map(|(&a, &b)| a * b)
+                .collect()
+        };
         Ok(Tensor::from_vec_unchecked(&self.shape, data))
     }
 
@@ -373,6 +421,7 @@ fn colorize<T: fmt::Display + PartialOrd + Zero>(f: &mut fmt::Formatter<'_>, val
 mod tests {
     use super::*;
     use crate::error::TensorError;
+    use crate::parallel::PAR_THRESHOLD;
 
     // ── rand (generic uniform) ──────────────────────────────────────────
     #[test]
@@ -581,5 +630,69 @@ mod tests {
         let via_try = a.try_add(&b).unwrap();
         let via_op = &a + &b;
         assert_eq!(via_try.as_slice(), via_op.as_slice());
+    }
+
+    // ── parallel path (>= PAR_THRESHOLD elements) ───────────────────────
+    //
+    // Integer element type keeps comparisons exact: parallel and serial
+    // paths must agree bit-for-bit, so `assert_eq!` is safe here.
+
+    /// 40×40 = 1600 elements, comfortably above `PAR_THRESHOLD`.
+    fn large_pair() -> (Tensor<i64>, Tensor<i64>) {
+        let shape = [40, 40];
+        let n: usize = shape.iter().product();
+        assert!(n >= PAR_THRESHOLD, "test tensor must exercise the parallel path");
+        let a = Tensor::from_vec(&shape, (0..n as i64).collect());
+        let b = Tensor::from_vec(&shape, (0..n as i64).map(|i| i * 3 + 1).collect());
+        (a, b)
+    }
+
+    #[test]
+    fn parallel_try_add_matches_serial_expected() {
+        let (a, b) = large_pair();
+        let expected: Vec<i64> = a.as_slice().iter().zip(b.as_slice())
+            .map(|(&x, &y)| x + y).collect();
+        let result = a.try_add(&b).unwrap();
+        assert_eq!(result.as_slice(), expected.as_slice());
+        assert_eq!(result.shape(), a.shape());
+    }
+
+    #[test]
+    fn parallel_try_sub_matches_serial_expected() {
+        let (a, b) = large_pair();
+        let expected: Vec<i64> = a.as_slice().iter().zip(b.as_slice())
+            .map(|(&x, &y)| x - y).collect();
+        let result = a.try_sub(&b).unwrap();
+        assert_eq!(result.as_slice(), expected.as_slice());
+        assert_eq!(result.shape(), a.shape());
+    }
+
+    #[test]
+    fn parallel_try_hadamard_matches_serial_expected() {
+        let (a, b) = large_pair();
+        let expected: Vec<i64> = a.as_slice().iter().zip(b.as_slice())
+            .map(|(&x, &y)| x * y).collect();
+        let result = a.try_hadamard(&b).unwrap();
+        assert_eq!(result.as_slice(), expected.as_slice());
+        assert_eq!(result.shape(), a.shape());
+    }
+
+    #[test]
+    fn parallel_scalar_mul_matches_serial_expected() {
+        let (a, _) = large_pair();
+        let expected: Vec<i64> = a.as_slice().iter().map(|&x| x * 7).collect();
+        let result = &a * 7;
+        assert_eq!(result.as_slice(), expected.as_slice());
+        assert_eq!(result.shape(), a.shape());
+    }
+
+    #[test]
+    fn parallel_ops_still_report_shape_mismatch() {
+        // Shape check must run before the parallel/serial split.
+        let (a, _) = large_pair();
+        let b = Tensor::from_vec(&[1600], (0..1600i64).collect());
+        assert!(matches!(a.try_add(&b), Err(TensorError::ShapeMismatch { .. })));
+        assert!(matches!(a.try_sub(&b), Err(TensorError::ShapeMismatch { .. })));
+        assert!(matches!(a.try_hadamard(&b), Err(TensorError::ShapeMismatch { .. })));
     }
 }

@@ -1,7 +1,8 @@
 [package]
-name    = "numrs"
-version = "0.8.0"
-edition = "2021"
+name         = "numrs"
+version      = "0.8.1"
+edition      = "2021"
+rust-version = "1.78"
 
 [lib]
 name = "numrs"
