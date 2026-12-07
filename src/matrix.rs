@@ -18,7 +18,7 @@ impl Matrix {
     pub fn new(rows: usize, cols: usize, data: Vec<f64>) -> Self {
         if rows * cols != data.len() {
             panic!(
-                "[NumRS] {}",
+                "[alohars] {}",
                 MatrixError::InvalidConstruction { rows, cols, data_length: data.len() }
             );
         }
@@ -30,7 +30,7 @@ impl Matrix {
     pub(crate) fn new_unchecked(rows: usize, cols: usize, data: Vec<f64>) -> Self {
         debug_assert_eq!(
             rows * cols, data.len(),
-            "new_unchecked called with mismatched dimensions — this is a NumRS bug"
+            "new_unchecked called with mismatched dimensions — this is a alohars bug"
         );
         Matrix { rows, cols, data }
     }
@@ -148,7 +148,7 @@ impl fmt::Display for Matrix {
 }
 
 #[macro_export]
-macro_rules! ns_array {
+macro_rules! al_array {
     ( $( [ $( $x:expr ),* ] ),* ) => {
         {
             let mut rows = 0;
@@ -159,7 +159,7 @@ macro_rules! ns_array {
             )*
             let total = data.len();
             let cols = if rows > 0 { total / rows } else { 0 };
-            assert_eq!(rows * cols, total, "[NumRS] ns_array!: rows are not the same length");
+            assert_eq!(rows * cols, total, "[alohars] al_array!: rows are not the same length");
             $crate::matrix::Matrix::new(rows, cols, data)
         }
     };

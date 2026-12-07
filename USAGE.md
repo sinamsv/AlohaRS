@@ -1,14 +1,14 @@
-# NumRS — Usage Guide
+# alohars — Usage Guide
 
-This guide explains everything you need to know to use NumRS: what each
+This guide explains everything you need to know to use alohars: what each
 constructor, operator, and method does, how the two core types relate to
 each other, and the internal design decisions.
 
 ---
 
-## What is NumRS?
+## What is alohars?
 
-NumRS is a linear algebra and tensor library built from scratch in Rust,
+alohars is a linear algebra and tensor library built from scratch in Rust,
 designed for both ease of use and performance.
 
 | Type        | Dimensions | Element type | What it's for                                   |
@@ -20,24 +20,24 @@ designed for both ease of use and performance.
 
 ## Installation
 
-NumRS can be included as a path or git dependency in your `Cargo.toml`:
+alohars can be included as a path or git dependency in your `Cargo.toml`:
 
 ```toml
 [dependencies]
-numrs = { path = "../NumRS" }
-# or: numrs = { git = "https://github.com/sinamsv/NumRS.git" }
+alohars = { path = "../alohars" }
+# or: alohars = { git = "https://github.com/sinamsv/alohars.git" }
 ```
 
 ---
 
 ## Detailed API Documentation
 
-### 1. `numrs::matrix` — 2D Matrix Operations
+### 1. `alohars::matrix` — 2D Matrix Operations
 
 The `Matrix` type is the workhorse for 2D linear algebra. It uses a flat `Vec<f64>` in **row-major** order.
 
 #### Constructors
-- `ns_array![[1,2],[3,4]]`: Macro for intuitive matrix creation.
+- `al_array![[1,2],[3,4]]`: Macro for intuitive matrix creation.
 - `Matrix::new(rows, cols, data)`: Creates a matrix from flat data. Panics if `rows * cols != data.len()`.
 - `Matrix::zeros(rows, cols)`, `Matrix::ones(rows, cols)`, `Matrix::fill(rows, cols, val)`: Utility constructors.
 - `Matrix::eye(n)`: Creates an $n \times n$ identity matrix.
@@ -45,7 +45,7 @@ The `Matrix` type is the workhorse for 2D linear algebra. It uses a flat `Vec<f6
 - `Matrix::rand_seeded(rows, cols, seed)`, `Matrix::randn_seeded(rows, cols, seed)`: Deterministic random matrices.
 
 #### Arithmetic & Operators
-NumRS uses a **reference-first** operator model. All operators (`+`, `-`, `*`) work on:
+alohars uses a **reference-first** operator model. All operators (`+`, `-`, `*`) work on:
 - `&Matrix op &Matrix`
 - `&Matrix op Matrix`
 - `Matrix op &Matrix`
@@ -59,7 +59,7 @@ If you prefer `Result` over panics, use the `try_*` methods:
 - `a.try_sub(&b)` -> `Result<Matrix, MatrixError>`
 - `a.try_mul(&b)` -> `Result<Matrix, MatrixError>`
 
-### 2. `numrs::tensor` — N-Dimensional Tensors
+### 2. `alohars::tensor` — N-Dimensional Tensors
 
 `Tensor<T>` generalizes the row-major storage to N dimensions.
 
@@ -97,7 +97,7 @@ For non-panicking alternatives use the `try_*` methods:
 `Result` in Rust, so operators always panic. Use `try_*` in contexts
 where you need to propagate errors with `?`.
 
-### 3. `numrs::math` — Advanced Mathematics
+### 3. `alohars::math` — Advanced Mathematics
 
 The `math` module provides complex operations for `Matrix`:
 - `.transpose()`: Returns a new transposed matrix.
@@ -105,17 +105,17 @@ The `math` module provides complex operations for `Matrix`:
 - `.inverse()`: Calculates the Gauss-Jordan inverse. Returns `Result<Matrix, MatrixError>`.
 - `.norm()`: Calculates the Frobenius norm.
 
-### 4. `numrs::error` — Error Handling
+### 4. `alohars::error` — Error Handling
 
-NumRS uses the `MatrixError` enum to categorize failures:
+alohars uses the `MatrixError` enum to categorize failures:
 - `ShapeMismatch`: Element-wise operation on incompatible shapes.
 - `DimensionMismatch`: Matrix multiplication shape error.
 - `NonSquare`: Operation requires a square matrix (e.g., `det`, `inverse`).
 - `NonInvertible`: Matrix is singular.
 - `IndexOutOfBounds`: Accessing an element outside the matrix/tensor bounds.
 
-NumRS also exposes **`TensorError`** for `Tensor<T>` operations
-(re-exported as `numrs::TensorError`):
+alohars also exposes **`TensorError`** for `Tensor<T>` operations
+(re-exported as `alohars::TensorError`):
 - `ShapeMismatch` — element-wise ops on tensors with different shapes
 - `RankMismatch` — index has a different number of dimensions than the tensor
 - `InvalidConstruction` — `try_from_vec` data length ≠ shape product
@@ -125,9 +125,9 @@ NumRS also exposes **`TensorError`** for `Tensor<T>` operations
 `Vec<usize>` shapes (N-dimensional) while `Matrix` uses `(usize, usize)`
 (always 2D); a shared type would require dead fields on one side.
 
-### 5. `numrs::parallel` — Automatic Parallelism
+### 5. `alohars::parallel` — Automatic Parallelism
 
-NumRS automatically uses [Rayon](https://github.com/rayon-rs/rayon) to parallelize operations on large matrices.
+alohars automatically uses [Rayon](https://github.com/rayon-rs/rayon) to parallelize operations on large matrices.
 - **Threshold**: Operations switch to parallel mode when the number of elements $\ge 1024$.
 - **Parallelized Ops**: Addition, Subtraction, Multiplication, Transposition, Hadamard, and Norm.
 - **Serial Ops**: Determinant and Inverse (due to the sequential nature of Gaussian elimination).

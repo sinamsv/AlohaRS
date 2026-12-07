@@ -71,7 +71,7 @@ impl<T> Tensor<T> {
     pub fn from_vec(shape: &[usize], data: Vec<T>) -> Self {
         match Tensor::try_from_vec(shape, data) {
             Ok(t)  => t,
-            Err(e) => panic!("[NumRS] {}", e),
+            Err(e) => panic!("[alohars] {}", e),
         }
     }
 
@@ -81,7 +81,7 @@ impl<T> Tensor<T> {
     pub(crate) fn from_vec_unchecked(shape: &[usize], data: Vec<T>) -> Self {
         debug_assert_eq!(
             shape.iter().product::<usize>(), data.len(),
-            "from_vec_unchecked called with mismatched shape — this is a NumRS bug"
+            "from_vec_unchecked called with mismatched shape — this is a alohars bug"
         );
         Tensor { shape: shape.to_vec(), strides: compute_strides(shape), data }
     }
@@ -230,7 +230,7 @@ impl<T> Index<&[usize]> for Tensor<T> {
     fn index(&self, idx: &[usize]) -> &T {
         match self.try_get(idx) {
             Ok(v)  => v,
-            Err(e) => panic!("[NumRS] {}", e),
+            Err(e) => panic!("[alohars] {}", e),
         }
     }
 }
@@ -239,7 +239,7 @@ impl<T> IndexMut<&[usize]> for Tensor<T> {
     fn index_mut(&mut self, idx: &[usize]) -> &mut T {
         match self.try_flat_index(idx) {
             Ok(flat) => &mut self.data[flat],
-            Err(e)   => panic!("[NumRS] {}", e),
+            Err(e)   => panic!("[alohars] {}", e),
         }
     }
 }
@@ -299,7 +299,7 @@ impl<T: Copy + Send + Sync + Add<Output = T>> Add for &Tensor<T> {
     fn add(self, rhs: &Tensor<T>) -> Tensor<T> {
         match self.try_add(rhs) {
             Ok(t)  => t,
-            Err(e) => panic!("[NumRS] Add failed: {}", e),
+            Err(e) => panic!("[alohars] Add failed: {}", e),
         }
     }
 }
@@ -312,7 +312,7 @@ impl<T: Copy + Send + Sync + Sub<Output = T>> Sub for &Tensor<T> {
     fn sub(self, rhs: &Tensor<T>) -> Tensor<T> {
         match self.try_sub(rhs) {
             Ok(t)  => t,
-            Err(e) => panic!("[NumRS] Sub failed: {}", e),
+            Err(e) => panic!("[alohars] Sub failed: {}", e),
         }
     }
 }
@@ -364,7 +364,7 @@ impl<T: Copy + Send + Sync + Mul<Output = T>> Tensor<T> {
     pub fn hadamard(&self, rhs: &Tensor<T>) -> Tensor<T> {
         match self.try_hadamard(rhs) {
             Ok(t)  => t,
-            Err(e) => panic!("[NumRS] Hadamard failed: {}", e),
+            Err(e) => panic!("[alohars] Hadamard failed: {}", e),
         }
     }
 }

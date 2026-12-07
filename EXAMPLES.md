@@ -1,6 +1,6 @@
-# NumRS Examples
+# alohars Examples
 
-This guide provides full, runnable examples of how to use NumRS for common linear algebra tasks.
+This guide provides full, runnable examples of how to use alohars for common linear algebra tasks.
 
 ---
 
@@ -13,11 +13,11 @@ $2x + 4y = 20$
 We can represent this as $Ax = b$ and solve for $x$ using $x = A^{-1}b$.
 
 ```rust
-use numrs::{ns_array, Matrix};
+use alohars::{al_array, Matrix};
 
 fn main() {
-    let a = ns_array![[3.0, 1.0], [2.0, 4.0]];
-    let b = ns_array![[10.0], [20.0]];
+    let a = al_array![[3.0, 1.0], [2.0, 4.0]];
+    let b = al_array![[10.0], [20.0]];
 
     // Solve x = A⁻¹ * b
     let a_inv = a.inverse().expect("Matrix must be invertible");
@@ -35,17 +35,17 @@ fn main() {
 Simulate a simple 2-state Markov chain (e.g., Weather: Sunny/Rainy).
 
 ```rust
-use numrs::{ns_array, Matrix};
+use alohars::{al_array, Matrix};
 
 fn main() {
     // Transition matrix:
     //         Sunny  Rainy
     // Sunny [ 0.9,   0.1 ]
     // Rainy [ 0.5,   0.5 ]
-    let p = ns_array![[0.9, 0.1], [0.5, 0.5]];
+    let p = al_array![[0.9, 0.1], [0.5, 0.5]];
 
     // Initial state: 100% Sunny
-    let mut state = ns_array![[1.0, 0.0]];
+    let mut state = al_array![[1.0, 0.0]];
 
     println!("Initial state: {}", state);
 
@@ -64,11 +64,11 @@ Find the best-fit line $y = mx + c$ for a set of points $(1, 2), (2, 3), (3, 5),
 The normal equation is $x = (A^T A)^{-1} A^T b$.
 
 ```rust
-use numrs::{ns_array, Matrix};
+use alohars::{al_array, Matrix};
 
 fn main() {
     // Design matrix A (ones in second column for intercept c)
-    let a = ns_array![
+    let a = al_array![
         [1.0, 1.0],
         [2.0, 1.0],
         [3.0, 1.0],
@@ -76,7 +76,7 @@ fn main() {
     ];
 
     // Observation vector b
-    let b = ns_array![[2.0], [3.0], [5.0], [4.0]];
+    let b = al_array![[2.0], [3.0], [5.0], [4.0]];
 
     let at = a.transpose();
     let at_a_inv = (&at * &a).inverse().expect("Matrix not invertible");
@@ -93,11 +93,11 @@ fn main() {
 Given an adjacency matrix $A$ of a graph, $(A^k)_{ij}$ gives the number of paths of length $k$ from node $i$ to node $j$.
 
 ```rust
-use numrs::{ns_array, Matrix};
+use alohars::{al_array, Matrix};
 
 fn main() {
     // A directed graph: 0 -> 1, 1 -> 2, 2 -> 0, 2 -> 1
-    let a = ns_array![
+    let a = al_array![
         [0.0, 1.0, 0.0],
         [0.0, 0.0, 1.0],
         [1.0, 1.0, 0.0]
@@ -118,20 +118,20 @@ fn main() {
 Applying rotation and scaling to a 2D point.
 
 ```rust
-use numrs::{ns_array, Matrix};
+use alohars::{al_array, Matrix};
 
 fn main() {
-    let point = ns_array![[1.0], [0.0]]; // Point (1, 0)
+    let point = al_array![[1.0], [0.0]]; // Point (1, 0)
 
     // 90-degree rotation matrix
     let angle = std::f64::consts::FRAC_PI_2;
-    let rotation = ns_array![
+    let rotation = al_array![
         [angle.cos(), -angle.sin()],
         [angle.sin(),  angle.cos()]
     ];
 
     // Scaling matrix (2x)
-    let scale = ns_array![
+    let scale = al_array![
         [2.0, 0.0],
         [0.0, 2.0]
     ];
@@ -145,17 +145,17 @@ fn main() {
 
 ## 6. Hill Cipher (Simplified)
 
-Encryption using a key matrix. Note: For traditional Hill Cipher, operations are performed modulo 26. Since NumRS uses `f64`, this example demonstrates the linear algebra core.
+Encryption using a key matrix. Note: For traditional Hill Cipher, operations are performed modulo 26. Since alohars uses `f64`, this example demonstrates the linear algebra core.
 
 ```rust
-use numrs::{ns_array, Matrix};
+use alohars::{al_array, Matrix};
 
 fn main() {
     // Key matrix (must be invertible)
-    let key = ns_array![[6.0, 24.0, 1.0], [13.0, 16.0, 10.0], [20.0, 17.0, 15.0]];
+    let key = al_array![[6.0, 24.0, 1.0], [13.0, 16.0, 10.0], [20.0, 17.0, 15.0]];
 
     // Plaintext "ACT" -> [0, 2, 19]
-    let plaintext = ns_array![[0.0], [2.0], [19.0]];
+    let plaintext = al_array![[0.0], [2.0], [19.0]];
 
     // Encrypt: C = K * P
     let ciphertext = &key * &plaintext;
@@ -175,7 +175,7 @@ fn main() {
 Using `?` to propagate `TensorError` in a function:
 
 ```rust
-use numrs::{Tensor, TensorError};
+use alohars::{Tensor, TensorError};
 
 fn sum_elementwise(a: &Tensor<f64>, b: &Tensor<f64>) -> Result<f64, TensorError> {
     let result = a.try_add(b)?;            // returns Err(ShapeMismatch) if shapes differ

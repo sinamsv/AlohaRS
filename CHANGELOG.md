@@ -5,6 +5,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [Unreleased]
+
+### Changed
+- Project renamed from NumRS to alohars (crate `alohars`, import `alohars::`)
+- Macro `ns_array!` renamed to `al_array!`
+- Panic message prefix is now `[alohars]`
+
+---
+
 ## [0.8.1] — 2026-07-01
 
 ### Added

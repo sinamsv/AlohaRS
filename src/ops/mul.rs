@@ -59,7 +59,7 @@ impl Mul for &Matrix {
     fn mul(self, rhs: &Matrix) -> Matrix {
         match check_mul_dims(self, rhs) {
             Ok(_)  => self.try_mul(rhs).unwrap(),
-            Err(e) => panic!("[NumRS] Mul failed: {}", e),
+            Err(e) => panic!("[alohars] Mul failed: {}", e),
         }
     }
 }
@@ -82,12 +82,12 @@ impl Mul<Matrix> for &Matrix {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ns_array;
+    use crate::al_array;
 
     #[test]
     fn mul_produces_correct_dot_product() {
-        let a = ns_array![[1, 2], [3, 4]];
-        let b = ns_array![[5, 6], [7, 8]];
+        let a = al_array![[1, 2], [3, 4]];
+        let b = al_array![[5, 6], [7, 8]];
         let c = &a * &b;
         // [1*5+2*7, 1*6+2*8] = [19, 22]
         // [3*5+4*7, 3*6+4*8] = [43, 50]
@@ -96,7 +96,7 @@ mod tests {
 
     #[test]
     fn mul_by_identity_returns_same_matrix() {
-        let a = ns_array![[1, 2, 3], [4, 5, 6]];
+        let a = al_array![[1, 2, 3], [4, 5, 6]];
         let eye = Matrix::eye(3);
         let result = &a * &eye;
         assert_eq!(result.data, a.data);
@@ -115,8 +115,8 @@ mod tests {
     #[test]
     #[should_panic(expected = "dimension mismatch")]
     fn mul_panics_on_dimension_mismatch() {
-        let a = ns_array![[1, 2, 3]];     // 1×3
-        let b = ns_array![[1, 2, 3]];     // 1×3 — cols(3) != rows(1)
+        let a = al_array![[1, 2, 3]];     // 1×3
+        let b = al_array![[1, 2, 3]];     // 1×3 — cols(3) != rows(1)
         let _ = &a * &b;
     }
 

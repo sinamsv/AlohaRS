@@ -1,6 +1,6 @@
 /// Test-only helper for comparing floating point values with tolerance.
 /// `assert_eq!` on f64 is fragile due to rounding error — this is the
-/// safe alternative used throughout NumRS's test suite.
+/// safe alternative used throughout alohars's test suite.
 #[cfg(test)]
 #[macro_export]
 macro_rules! assert_close {

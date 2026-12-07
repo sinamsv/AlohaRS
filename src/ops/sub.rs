@@ -39,7 +39,7 @@ impl Sub for &Matrix {
     fn sub(self, rhs: &Matrix) -> Matrix {
         match check_same_shape(self, rhs) {
             Ok(_)  => self.try_sub(rhs).unwrap(),
-            Err(e) => panic!("[NumRS] Sub failed: {}", e),
+            Err(e) => panic!("[alohars] Sub failed: {}", e),
         }
     }
 }
